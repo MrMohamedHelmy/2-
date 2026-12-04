@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الدرس الثامن: جداول بيانات إكسل في بايثون | مدارس باب المعرفة الأهلية</title>
+
+    <!-- خط Tajawal العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        babTeal: {
+                            light: '#E0F7FA',
+                            DEFAULT: '#0097A7',
+                            dark: '#006064',
+                            deep: '#00363A'
+                        },
+                        babGreen: {
+                            light: '#E8F5E9',
+                            DEFAULT: '#4CAF50',
+                            dark: '#2E7D32'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #F4F9FA;
+            background-image:
+                linear-gradient(135deg, rgba(0, 151, 167, 0.04) 25%, transparent 25%),
+                linear-gradient(225deg, rgba(76, 175, 80, 0.04) 25%, transparent 25%),
+                linear-gradient(45deg, rgba(0, 151, 167, 0.04) 25%, transparent 25%),
+                linear-gradient(315deg, rgba(76, 175, 80, 0.04) 25%, #F4F9FA 25%);
+            background-position: 20px 0, 20px 0, 0 0, 0 0;
+            background-size: 40px 40px;
+            overflow-x: hidden;
+        }
+
+        /* أزرار مسابقة المليون المعرفي */
+        .millionaire-option {
+            background: linear-gradient(180deg, #004D56 0%, #002B30 100%);
+            border: 2px solid #00ACC1;
+            transition: all 0.2s ease;
+        }
+        .millionaire-option:hover:not(:disabled) {
+            background: linear-gradient(180deg, #00838F 0%, #004D56 100%);
+            border-color: #FFD54F;
+            transform: translateY(-2px);
+        }
+        .millionaire-option.correct {
+            background: linear-gradient(180deg, #2E7D32 0%, #1B5E20 100%) !important;
+            border-color: #A5D6A7 !important;
+        }
+        .millionaire-option.wrong {
+            background: linear-gradient(180deg, #C62828 0%, #8E0000 100%) !important;
+            border-color: #EF9A9A !important;
+        }
+        .millionaire-option:disabled {
+            cursor: not-allowed;
+        }
+
+        /* إطار شهادة التقدير */
+        .certificate-frame {
+            background: #FFFFFF;
+            border: 10px solid #0097A7;
+            outline: 3px solid #2E7D32;
+            outline-offset: -18px;
+            box-shadow: 0 18px 36px rgba(0, 54, 58, 0.14);
+        }
+
+        /* إعدادات الطباعة لطباعة الشهادة فقط */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-printable, #certificate-printable * {
+                visibility: visible;
+            }
+            #certificate-printable {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 24px;
+                box-shadow: none !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- شاشة البداية لإدخال اسم الطالب (مع انتقال فوري ومباشر) -->
+    <!-- ===================================================================== -->
+    <div id="welcome-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-t-8 border-babTeal text-center">
+            <div class="flex flex-col items-center">
+                <!-- شعار مدارس باب المعرفة SVG -->
+                <svg class="w-16 h-16 mb-2" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M25 98 C25 48, 45 18, 60 12 C75 18, 95 48, 95 98" stroke="#0097A7" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M36 98 C36 58, 50 34, 60 28 C70 34, 84 58, 84 98" stroke="#2E7D32" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M60 94 V64" stroke="#4CAF50" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M60 76 L44 62" stroke="#4CAF50" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M60 76 L76 62" stroke="#4CAF50" stroke-width="4.5" stroke-linecap="round"/>
+                </svg>
+
+                <h2 class="text-xl font-extrabold text-slate-800">مدارس باب المعرفة الأهلية</h2>
+                <p class="text-xs sm:text-sm font-bold text-babGreen-dark">القسم المتوسط والثانوي • بالرمال - الرياض</p>
+
+                <!-- تنويه القيمة الشهرية -->
+                <div class="mt-2 bg-babGreen-light border border-babGreen/30 rounded-full px-4 py-1 flex flex-wrap items-center justify-center gap-2">
+                    <span class="bg-babGreen-dark text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">القيمة الشهرية</span>
+                    <span class="text-xs sm:text-sm font-black text-babTeal-dark">اللغة العربية هوية وانتماء</span>
+                </div>
+
+                <!-- بطاقة بيانات الدرس والإدارة بشكل أفقي نظيف -->
+                <div class="w-full bg-babTeal-light/50 border border-babTeal/20 rounded-2xl p-4 my-4">
+                    <div class="flex flex-wrap items-center justify-center gap-2 mb-1">
+                        <span class="bg-babTeal text-white text-xs font-bold px-3 py-0.5 rounded-full">مادة المهارات الرقمية • الثاني المتوسط</span>
+                        <span class="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold px-3 py-0.5 rounded-full">المدة: 40 دقيقة</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-babTeal-dark">الدرس الثامن: جداول بيانات إكسل في بايثون</h1>
+                    <div class="mt-3 pt-2.5 border-t border-babTeal/15 flex flex-wrap justify-center gap-2 text-xs font-bold text-slate-700">
+                        <span class="bg-white px-3 py-1 rounded-lg border border-slate-200 text-babGreen-dark">المعلم: أ. محمد حلمي</span>
+                        <span class="bg-white px-3 py-1 rounded-lg border border-slate-200 text-babTeal-dark">الوكيل: أ. سعيد بن سيف القحطاني</span>
+                        <span class="bg-white px-3 py-1 rounded-lg border border-slate-200 text-slate-800">المدير: أ. سهل بن فهد العتيبي</span>
+                    </div>
+                </div>
+
+                <!-- نموذج إدخال اسم الطالب -->
+                <form id="student-form" onsubmit="handleStudentStart(event)" class="w-full text-right space-y-2">
+                    <label for="student-name-input" class="block text-sm font-extrabold text-slate-700">أدخل اسم الطالب لبدء الدرس واستخراج شهادة التقدير:</label>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="student-name-input" placeholder="مثال: فهد عبدالله القحطاني" autocomplete="name"
+                               class="flex-grow px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-babTeal outline-none text-base font-bold text-slate-800">
+                        <button type="submit" id="start-lesson-btn" class="bg-gradient-to-l from-babTeal to-babGreen-dark hover:opacity-95 text-white font-extrabold py-3 px-6 rounded-xl shadow-md transition shrink-0 cursor-pointer">
+                            ابدأ الدرس (40 د)
+                        </button>
+                    </div>
+                    <p id="name-error" class="text-red-600 text-xs font-bold hidden">يرجى كتابة اسم الطالب للمتابعة.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- الشريط العلوي والتنقل الأفقي بين التبويبات -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- هوية المدرسة -->
+            <div class="flex items-center gap-3">
+                <svg class="w-10 h-10 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M25 98 C25 48, 45 18, 60 12 C75 18, 95 48, 95 98" stroke="#0097A7" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M36 98 C36 58, 50 34, 60 28 C70 34, 84 58, 84 98" stroke="#2E7D32" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M60 94 V64" stroke="#4CAF50" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <div class="font-extrabold text-sm sm:text-base text-slate-800">
+                        مدارس باب المعرفة الأهلية <span class="text-xs font-bold text-babGreen-dark">• القسم المتوسط والثانوي (الرمال - الرياض)</span>
+                    </div>
+                    <div class="text-xs text-slate-600 font-bold">
+                        المعلم: أ. محمد حلمي • الوكيل: أ. سعيد بن سيف القحطاني • المدير: أ. سهل بن فهد العتيبي • المدة: 40 دقيقة
+                    </div>
+                </div>
+            </div>
+
+            <!-- اسم الطالب + تعديل الاسم + مؤقت الحصة + كتم الصوت -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="bg-babTeal-light/70 border border-babTeal/30 px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-extrabold text-babTeal-dark">
+                    <span>الطالب:</span>
+                    <span id="header-student-name">طالب الثاني المتوسط</span>
+                    <button type="button" onclick="editStudentNamePrompt()" class="bg-white hover:bg-babTeal text-babTeal hover:text-white border border-babTeal/30 px-2 py-0.5 rounded-lg text-xs font-bold transition cursor-pointer">
+                        تعديل
+                    </button>
+                </div>
+
+                <!-- عداد زمن الحصة (40 دقيقة) -->
+                <div class="bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs font-extrabold text-amber-900">
+                    <span>زمن الحصة:</span>
+                    <span id="lesson-timer-display" class="font-mono text-sm">40:00</span>
+                    <button type="button" id="timer-toggle-btn" onclick="toggleLessonTimer()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 px-2 py-0.5 rounded-md text-[11px] font-black cursor-pointer">
+                        بدء
+                    </button>
+                </div>
+
+                <!-- زر كتم/تشغيل المؤثرات الصوتية التقنية -->
+                <button type="button" onclick="toggleSound()" title="تشغيل أو كتم المؤثرات الصوتية التقنية" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                    <svg id="sound-on-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    <svg id="sound-off-icon" class="w-5 h-5 hidden text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط التبويبات الأفقية الأربعة -->
+        <nav class="bg-slate-50 border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap gap-2">
+                <button type="button" onclick="switchTab('lesson')" id="tab-lesson" class="nav-tab flex-1 min-w-[160px] py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-babTeal text-white shadow-xs cursor-pointer">
+                    1. شرح الدرس والمحاكي
+                </button>
+                <button type="button" onclick="switchTab('activity')" id="tab-activity" class="nav-tab flex-1 min-w-[160px] py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-white text-slate-700 hover:bg-babTeal-light/50 border border-slate-200 cursor-pointer">
+                    2. النشاط العملي والمختبر
+                </button>
+                <button type="button" onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab flex-1 min-w-[160px] py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-white text-slate-700 hover:bg-babTeal-light/50 border border-slate-200 cursor-pointer">
+                    3. مسابقة المليون المعرفي
+                </button>
+                <button type="button" onclick="switchTab('certificate')" id="tab-certificate" class="nav-tab flex-1 min-w-[160px] py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-white text-slate-700 hover:bg-babTeal-light/50 border border-slate-200 cursor-pointer">
+                    4. شهادة التقدير
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- المحتوى الرئيسي للتطبيق -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-5 space-y-6">
+
+        <!-- بانر القيمة الشهرية ومدة الدرس (40 دقيقة) -->
+        <div class="bg-gradient-to-l from-babTeal-dark via-babTeal to-babGreen-dark text-white rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-4 no-print">
+            <div class="flex items-center gap-3 text-center sm:text-right">
+                <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 font-black text-amber-300 text-lg">ض</div>
+                <div>
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <span class="bg-amber-400 text-slate-900 text-xs font-black px-2.5 py-0.5 rounded-full">القيمة الشهرية</span>
+                        <span class="text-base sm:text-lg font-black">« اللغة العربية هوية وانتماء »</span>
+                    </div>
+                    <p class="text-xs text-babTeal-light mt-0.5">
+                        نعتز بلغتنا العربية رمز هويتنا الوطنية وركيزة رؤية 2030، ونحرص على توظيفها بدقة في عناوين ومخرجات جداول البيانات والبرامج.
+                    </p>
+                </div>
+            </div>
+            <div class="bg-white/15 border border-white/25 rounded-xl px-4 py-2 text-center shrink-0">
+                <span class="block text-[11px] text-amber-300 font-bold">الدرس الثامن (صفحة 172)</span>
+                <span class="text-xs font-extrabold">مدة الحصة: 40 دقيقة • الثاني المتوسط</span>
+            </div>
+        </div>
+
+        <!-- ----------------------------------------------------------------- -->
+        <!-- التبويب 1: شرح الدرس والمحاكي -->
+        <!-- ----------------------------------------------------------------- -->
+        <section id="section-lesson" class="space-y-6">
+
+            <!-- بطاقة توزيع الـ 40 دقيقة على مراحل الدرس -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">خطة توزيع زمن الحصة (40 دقيقة) — جداول بيانات إكسل في بايثون</h2>
+                    <span class="bg-babTeal-light text-babTeal-dark text-xs font-extrabold px-3 py-1 rounded-full">المجموع: 40 دقيقة</span>
+                </div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                        <div class="text-xs font-extrabold text-babTeal">00 - 12 دقيقة (12 د)</div>
+                        <div class="font-extrabold text-slate-800 text-sm mt-0.5">العمل مع إكسل وبايثون</div>
+                        <p class="text-xs text-slate-600 mt-1">أتمتة المهام المتكررة وتسريع العمليات الحسابية المعقدة.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                        <div class="text-xs font-extrabold text-babGreen-dark">12 - 22 دقيقة (10 د)</div>
+                        <div class="font-extrabold text-slate-800 text-sm mt-0.5">مكتبة openpyxl ومهامها</div>
+                        <p class="text-xs text-slate-600 mt-1">مفهوم المكتبة البرمجية والقراءة والكتابة والرسوم والمخططات.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                        <div class="text-xs font-extrabold text-babTeal-dark">22 - 32 دقيقة (10 د)</div>
+                        <div class="font-extrabold text-slate-800 text-sm mt-0.5">النشاط العملي والمختبر</div>
+                        <p class="text-xs text-slate-600 mt-1">ربط المهام وتجربة أتمتة جدول البيانات فوراً.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                        <div class="text-xs font-extrabold text-amber-700">32 - 40 دقيقة (8 د)</div>
+                        <div class="font-extrabold text-slate-800 text-sm mt-0.5">المسابقة والشهادة</div>
+                        <p class="text-xs text-slate-600 mt-1">مسابقة المليون المعرفي واستخراج شهادة التقدير.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- المفاهيم الأساسية للدرس في شبكة أفقية واضحة -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- لماذا نستخدم بايثون مع إكسل -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block bg-babTeal text-white text-xs font-extrabold px-3 py-1 rounded-full mb-2">1. العمل مع إكسل وبايثون</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mb-2">لماذا نستخدم بايثون إلى جانب إكسل؟</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                            سبق أن تعلمت إنشاء الجداول وتطبيق الدوال والفرز والتنسيق وإنشاء المخططات في إكسل. ومع بايثون يمكنك تحقيق فوائد كبرى مقارنة بالعمل في إكسل فقط:
+                        </p>
+                        <ul class="space-y-2 text-sm text-slate-700 font-medium">
+                            <li class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                <strong class="text-babTeal-dark">أتمتة المهام المتكررة:</strong> تنفيذ العمليات الروتينية على ملفات متعددة تلقائياً دون تكرار يدوي ممل.
+                            </li>
+                            <li class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                <strong class="text-babGreen-dark">تسريع العمليات الحسابية المعقدة:</strong> معالجة البيانات والحسابات بسرعة ودقة أعلى من العمل اليدوي.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- مفهوم المكتبة البرمجية -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block bg-babGreen-dark text-white text-xs font-extrabold px-3 py-1 rounded-full mb-2">2. المكتبات البرمجية</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mb-2">ما المقصود بالمكتبة البرمجية؟</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                            في لغات البرمجة، <strong>المكتبة البرمجية</strong> هي حزمة مقاطع برمجية مكتوبة مسبقاً تؤدي بعض المهام الجاهزة، بحيث لا يحتاج المبرمج إلى كتابة المقطع البرمجي من البداية في كل مرة.
+                        </p>
+                        <div class="bg-babTeal-light/60 border border-babTeal/20 rounded-2xl p-3.5 text-sm text-babTeal-dark font-bold">
+                            توجد في بايثون مكتبات مثبتة مسبقاً، كما توجد مكتبات أخرى متاحة يمكن تنزيلها وتثبيتها مثل مكتبة <code dir="ltr" class="bg-white px-2 py-0.5 rounded">openpyxl</code>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- مكتبة أوبين بيكسل openpyxl واستخداماتها -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block bg-babTeal-dark text-white text-xs font-extrabold px-3 py-1 rounded-full mb-2">3. مكتبة أوبين بيكسل (openpyxl)</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mb-2">أبرز استخدامات مكتبة openpyxl</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                            تُعد <strong>أوبين بيكسل (openpyxl)</strong> من أهم المكتبات للعمل مع ملفات إكسل في بايثون، وتتيح إجراء العمليات التالية:
+                        </p>
+                        <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm font-extrabold">
+                            <div class="bg-babTeal-light/70 text-babTeal-dark p-2.5 rounded-xl text-center">قراءة البيانات</div>
+                            <div class="bg-babGreen-light text-babGreen-dark p-2.5 rounded-xl text-center">كتابة البيانات</div>
+                            <div class="bg-babGreen-light text-babGreen-dark p-2.5 rounded-xl text-center">الحسابات الرياضية</div>
+                            <div class="bg-babTeal-light/70 text-babTeal-dark p-2.5 rounded-xl text-center">الرسوم والمخططات البيانية</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- مخطط أفقي يربط Python <-> openpyxl <-> Excel -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-800">المخطط الأفقي للتكامل: بايثون ↔ مكتبة openpyxl ↔ إكسل</h3>
+                    <span class="text-xs font-bold text-babTeal">انقر على أي عنصر في المخطط لعرض شرحه</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-5 items-center gap-3 text-center">
+                    <button type="button" onclick="showBridgeInfo('python')" class="bg-babTeal-light/60 hover:bg-babTeal-light border-2 border-babTeal rounded-2xl p-4 transition cursor-pointer">
+                        <div class="text-base font-black text-babTeal-dark">Python (بايثون)</div>
+                        <div class="text-xs text-slate-600 mt-1">لغة البرمجة لأتمتة المهام وتسريع الحسابات</div>
+                    </button>
+
+                    <div class="text-xl font-black text-babGreen-dark">⇄</div>
+
+                    <button type="button" onclick="showBridgeInfo('openpyxl')" class="bg-slate-900 hover:bg-slate-800 text-white border-2 border-babGreen rounded-2xl p-4 transition cursor-pointer">
+                        <div class="text-base font-black text-amber-300">openpyxl</div>
+                        <div class="text-xs text-slate-200 mt-1">مكتبة جاهزة للقراءة والكتابة والحسابات والمخططات</div>
+                    </button>
+
+                    <div class="text-xl font-black text-babGreen-dark">⇄</div>
+
+                    <button type="button" onclick="showBridgeInfo('excel')" class="bg-babGreen-light hover:bg-emerald-100 border-2 border-babGreen-dark rounded-2xl p-4 transition cursor-pointer">
+                        <div class="text-base font-black text-babGreen-dark">Excel (إكسل)</div>
+                        <div class="text-xs text-slate-700 mt-1">جداول البيانات والدوال والفرز والمخططات</div>
+                    </button>
+                </div>
+
+                <div id="bridge-info-box" class="mt-4 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm font-bold text-babTeal-dark text-center">
+                    انقر على (Python) أو (openpyxl) أو (Excel) لمعرفة دور كل عنصر في منظومة أتمتة الجداول.
+                </div>
+            </div>
+
+            <!-- محاكي تفاعلي يوضح خطوات العمل مع openpyxl ومهامها -->
+            <div class="bg-gradient-to-br from-babTeal-dark to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span class="bg-amber-400 text-slate-900 text-xs font-black px-3 py-0.5 rounded-full">محاكي تفاعلي</span>
+                        <h3 class="text-lg sm:text-xl font-extrabold mt-1">محاكي خطوات العمل ومهام مكتبة openpyxl</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="runOpenpyxlStep(1)" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">1. استيراد المكتبة</button>
+                        <button type="button" onclick="runOpenpyxlStep(2)" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">2. القراءة والكتابة</button>
+                        <button type="button" onclick="runOpenpyxlStep(3)" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">3. الحسابات والمخططات</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-7 bg-black/50 border border-white/15 rounded-2xl p-4 font-mono text-xs sm:text-sm text-emerald-300 space-y-1.5" dir="ltr" id="sim-code-box">
+                        <div># اختر إحدى خطوات المحاكي أعلاه لعرض المقطع التوضيحي والنتيجة</div>
+                        <div class="text-white">import openpyxl</div>
+                        <div class="text-slate-300"># openpyxl library ready for Excel automation</div>
+                    </div>
+                    <div class="lg:col-span-5 bg-white/10 border border-white/15 rounded-2xl p-4 text-sm space-y-1.5" id="sim-desc-box">
+                        <div class="font-extrabold text-amber-300">شرح الخطوة البرمجية:</div>
+                        <p class="text-slate-100 leading-relaxed">
+                            تتيح مكتبة <span dir="ltr" class="font-mono text-amber-300">openpyxl</span> للمبرمج التحكم بملفات إكسل برمجياً لأتمتة المهام المتكررة وإجراء العمليات الحسابية والرسوم والمخططات البيانية.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="button" onclick="switchTab('activity')" class="bg-babTeal hover:bg-babTeal-dark text-white font-extrabold py-3 px-6 rounded-2xl shadow-sm transition cursor-pointer">
+                    الانتقال إلى النشاط العملي والمختبر ←
+                </button>
+            </div>
+        </section>
+
+        <!-- ----------------------------------------------------------------- -->
+        <!-- التبويب 2: النشاط العملي والمختبر -->
+        <!-- ----------------------------------------------------------------- -->
+        <section id="section-activity" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- النشاط الأول: ربط كل مهمة في إكسل بميزة استخدام بايثون ومكتبة openpyxl -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-babTeal-light text-babTeal-dark text-xs font-extrabold px-3 py-1 rounded-full">النشاط الأول • ربط المفاهيم</span>
+                            <button type="button" onclick="resetMatchActivity()" class="text-xs font-bold text-slate-500 hover:text-babTeal underline cursor-pointer">إعادة ضبط</button>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-800 mb-1">اربط كل مهمة بميزة بايثون أو وظيفة مكتبة openpyxl</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4">اختر المطابقة الصحيحة لكل عبارة من القائمة المنسدلة ثم اضغط تحقق:</p>
+
+                        <div class="space-y-3" id="match-activity-rows">
+                            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
+                                <div class="text-sm font-extrabold text-slate-800">1. تكرار تنسيق وإدخال بيانات عشرات الجداول يومياً:</div>
+                                <select id="match-1" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+                                    <option value="">-- اختر الميزة أو الوظيفة المناسبة --</option>
+                                    <option value="automation">أتمتة المهام المتكررة وتوفير الجهد</option>
+                                    <option value="charts">إنشاء الرسوم والمخططات البيانية</option>
+                                    <option value="library">مفهوم المكتبة البرمجية الجاهزة</option>
+                                </select>
+                            </div>
+
+                            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
+                                <div class="text-sm font-extrabold text-slate-800">2. حزمة مقاطع برمجية مكتوبة مسبقاً لتجنب إعادة الكتابة من الصفر:</div>
+                                <select id="match-2" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+                                    <option value="">-- اختر الميزة أو الوظيفة المناسبة --</option>
+                                    <option value="automation">أتمتة المهام المتكررة وتوفير الجهد</option>
+                                    <option value="library">مفهوم المكتبة البرمجية الجاهزة</option>
+                                    <option value="charts">إنشاء الرسوم والمخططات البيانية</option>
+                                </select>
+                            </div>
+
+                            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
+                                <div class="text-sm font-extrabold text-slate-800">3. من استخدامات مكتبة openpyxl مع جداول إكسل:</div>
+                                <select id="match-3" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+                                    <option value="">-- اختر الميزة أو الوظيفة المناسبة --</option>
+                                    <option value="charts">القراءة والكتابة والحسابات الرياضية والرسوم والمخططات البيانية</option>
+                                    <option value="automation">أتمتة المهام المتكررة وتوفير الجهد</option>
+                                    <option value="library">مفهوم المكتبة البرمجية الجاهزة</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div id="match-feedback" class="hidden p-3 rounded-xl text-sm font-bold mb-3"></div>
+                        <button type="button" onclick="checkMatchActivity()" class="w-full bg-babTeal hover:bg-babTeal-dark text-white font-extrabold py-3 rounded-xl transition cursor-pointer">
+                            تحقق من إجابات الربط
+                        </button>
+                    </div>
+                </div>
+
+                <!-- النشاط الثاني: مختبر تطبيق عملي لأتمتة جدول درجات/مبيعات بسيطة -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <span class="bg-babGreen-light text-babGreen-dark text-xs font-extrabold px-3 py-1 rounded-full">النشاط الثاني • مختبر الأتمتة</span>
+                        <h3 class="text-lg font-extrabold text-slate-800 mt-2 mb-1">مختبر أتمتة جدول البيانات (حساب المجموع والمتوسط)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4">أدخل قيم ثلاث خلايا من جدول البيانات ثم اضغط أتمتة لحساب المجموع والمتوسط فورياً:</p>
+
+                        <div class="grid grid-cols-3 gap-3 mb-4">
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1">الخلية B2 (الدرجة/القيمة 1)</label>
+                                <input type="number" id="cell-b2" value="85" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1">الخلية C2 (الدرجة/القيمة 2)</label>
+                                <input type="number" id="cell-c2" value="90" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1">الخلية D2 (الدرجة/القيمة 3)</label>
+                                <input type="number" id="cell-d2" value="95" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-center">
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="automateSheetLab()" class="w-full bg-babGreen hover:bg-babGreen-dark text-white font-extrabold py-2.5 rounded-xl transition mb-4 cursor-pointer">
+                            أتمتة وحساب المجموع والمتوسط الآن
+                        </button>
+
+                        <!-- جدول إكسل مبسط يعرض النتيجة المؤتمتة -->
+                        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                            <table class="w-full text-center text-xs sm:text-sm">
+                                <thead class="bg-babTeal-light text-babTeal-dark font-extrabold">
+                                    <tr>
+                                        <th class="p-2.5 border-b border-slate-200">الخلية B2</th>
+                                        <th class="p-2.5 border-b border-slate-200">الخلية C2</th>
+                                        <th class="p-2.5 border-b border-slate-200">الخلية D2</th>
+                                        <th class="p-2.5 border-b border-slate-200">المجموع (E2)</th>
+                                        <th class="p-2.5 border-b border-slate-200">المتوسط (F2)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="font-bold text-slate-800 bg-white">
+                                        <td id="out-b2" class="p-2.5">85</td>
+                                        <td id="out-c2" class="p-2.5">90</td>
+                                        <td id="out-d2" class="p-2.5">95</td>
+                                        <td id="out-sum" class="p-2.5 text-babGreen-dark font-black">270</td>
+                                        <td id="out-avg" class="p-2.5 text-babTeal-dark font-black">90.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 font-bold">
+                        ملاحظة: باستخدام بايثون ومكتبة <span dir="ltr" class="font-mono text-babTeal-dark">openpyxl</span> يمكن تطبيق هذا الحساب على مئات الصفوف والملفات تلقائياً.
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-between gap-3">
+                <button type="button" onclick="switchTab('lesson')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-3 px-5 rounded-2xl transition cursor-pointer">
+                    ← السابق: شرح الدرس
+                </button>
+                <button type="button" onclick="switchTab('quiz')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold py-3 px-6 rounded-2xl shadow-xs transition cursor-pointer">
+                    الانتقال إلى مسابقة المليون المعرفي ←
+                </button>
+            </div>
+        </section>
+
+        <!-- ----------------------------------------------------------------- -->
+        <!-- التبويب 3: مسابقة المليون المعرفي (8 أسئلة سهلة + بنك الإجابات) -->
+        <!-- ----------------------------------------------------------------- -->
+        <section id="section-quiz" class="hidden">
+            <div class="bg-gradient-to-b from-slate-900 via-babTeal-deep to-slate-950 text-white rounded-3xl p-5 sm:p-8 shadow-xl border border-babTeal/40">
+
+                <!-- رأس المسابقة ووسائل المساعدة وبنك الأسئلة -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-6">
+                    <div>
+                        <span class="bg-amber-400 text-slate-900 text-xs font-black px-3 py-0.5 rounded-full">الاختبار التفاعلي</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-amber-300 mt-1">مسابقة المليون المعرفي</h2>
+                        <p class="text-xs text-babTeal-light">المتسابق: <span id="quiz-student-name" class="font-bold text-white"></span></p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="lifeline-5050" onclick="useLifeline5050()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/60 text-amber-300 font-extrabold text-xs cursor-pointer">
+                            50:50 حذف إجابتين
+                        </button>
+                        <button type="button" id="lifeline-hint" onclick="useLifelineHint()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/60 text-amber-300 font-extrabold text-xs cursor-pointer">
+                            تلميح ذكي
+                        </button>
+                        <button type="button" id="lifeline-skip" onclick="useLifelineSkip()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/60 text-amber-300 font-extrabold text-xs cursor-pointer">
+                            تبديل السؤال
+                        </button>
+                        <button type="button" onclick="toggleAnswersBank()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs cursor-pointer">
+                            بنك الأسئلة والإجابات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بنك الأسئلة والإجابات النموذجية -->
+                <div id="answers-bank-modal" class="hidden bg-slate-800/95 border-2 border-amber-400 rounded-2xl p-5 mb-6">
+                    <div class="flex items-center justify-between border-b border-white/15 pb-3 mb-4">
+                        <h4 class="text-base sm:text-lg font-black text-amber-300">بنك الأسئلة الـ 8 والإجابات النموذجية</h4>
+                        <button type="button" onclick="toggleAnswersBank()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">إغلاق ✕</button>
+                    </div>
+                    <div id="answers-bank-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm"></div>
+                </div>
+
+                <!-- منطقة السؤال + سلم المستويات -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-8 space-y-4">
+                        <div id="quiz-hint-box" class="hidden bg-amber-500/20 border border-amber-400 rounded-2xl p-3 text-sm text-amber-200 font-bold"></div>
+
+                        <div class="bg-slate-800/90 border-2 border-amber-400/60 rounded-2xl p-6 text-center">
+                            <span id="question-counter" class="inline-block bg-white/10 text-amber-300 text-xs font-bold px-3 py-1 rounded-full mb-2">السؤال 1 من 8</span>
+                            <h3 id="quiz-question-text" class="text-lg sm:text-xl font-extrabold text-white leading-relaxed"></h3>
+                        </div>
+
+                        <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                        <div id="quiz-feedback-area" class="hidden bg-white/10 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border border-white/20">
+                            <p id="quiz-feedback-msg" class="font-bold text-sm"></p>
+                            <button type="button" id="quiz-next-btn" onclick="nextQuizQuestion()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold py-2.5 px-5 rounded-xl shrink-0 cursor-pointer">
+                                السؤال التالي
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 bg-slate-900/90 border border-babTeal/40 rounded-2xl p-4">
+                        <h4 class="text-center text-xs font-extrabold text-amber-400 mb-3 border-b border-white/10 pb-2">سلم النقاط المعرفية (8 مستويات)</h4>
+                        <ul id="prize-ladder" class="space-y-1.5 text-xs sm:text-sm font-bold"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ----------------------------------------------------------------- -->
+        <!-- التبويب 4: شهادة التقدير -->
+        <!-- ----------------------------------------------------------------- -->
+        <section id="section-certificate" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-4 no-print">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">شهادة التقدير والإنجاز</h2>
+                    <p class="text-sm text-slate-600">الدرس الثامن: جداول بيانات إكسل في بايثون (المدة: 40 دقيقة).</p>
+                </div>
+                <button type="button" onclick="window.print()" class="bg-babTeal hover:bg-babTeal-dark text-white font-extrabold py-3 px-6 rounded-2xl shadow-xs transition cursor-pointer">
+                    طباعة الشهادة / حفظ PDF
+                </button>
+            </div>
+
+            <div id="certificate-printable" class="certificate-frame rounded-2xl p-8 sm:p-10 max-w-4xl mx-auto text-center bg-white">
+                <div class="flex flex-col items-center justify-center mb-3">
+                    <svg class="w-16 h-16 mb-2" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M25 98 C25 48, 45 18, 60 12 C75 18, 95 48, 95 98" stroke="#0097A7" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M36 98 C36 58, 50 34, 60 28 C70 34, 84 58, 84 98" stroke="#2E7D32" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M60 94 V64" stroke="#4CAF50" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M60 76 L44 62" stroke="#4CAF50" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M60 76 L76 62" stroke="#4CAF50" stroke-width="4.5" stroke-linecap="round"/>
+                    </svg>
+                    <h3 class="text-xl font-extrabold text-slate-800">مدارس باب المعرفة الأهلية - القسم المتوسط والثانوي</h3>
+                    <p class="text-xs font-bold text-babTeal">بالرمال - الرياض • مادة المهارات الرقمية (الصف الثاني المتوسط)</p>
+                    <div class="mt-2 inline-flex items-center gap-2 bg-babGreen-light border border-babGreen/30 px-4 py-1 rounded-full">
+                        <span class="text-xs font-bold text-babGreen-dark">القيمة الشهرية:</span>
+                        <span class="text-xs font-black text-babTeal-dark">« اللغة العربية هوية وانتماء »</span>
+                    </div>
+                </div>
+
+                <div class="inline-block bg-gradient-to-r from-babTeal to-babGreen-dark text-white px-7 py-2 rounded-full text-xl font-black my-3">
+                    شهادة شكر وتقدير
+                </div>
+
+                <p class="text-sm sm:text-base text-slate-600 mb-2">تتقدم مدارس باب المعرفة الأهلية بالتهنئة والتقدير للطالب:</p>
+
+                <div class="my-3 py-3 border-y-2 border-babTeal/30 bg-babTeal-light/30 rounded-xl">
+                    <h1 id="cert-student-name" class="text-2xl sm:text-4xl font-black text-babTeal-dark">طالب الثاني المتوسط</h1>
+                </div>
+
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed max-w-2xl mx-auto mb-5">
+                    لإتمامه <strong>الدرس الثامن: جداول بيانات إكسل في بايثون</strong> (المدة الزمنية: <strong>40 دقيقة</strong>) وتعرفه على أتمتة المهام المتكررة ومكتبة <span dir="ltr" class="font-mono font-bold">openpyxl</span> واستخداماتها، واجتيازه الأنشطة والمسابقة المعرفية.
+                </p>
+
+                <div class="inline-flex flex-wrap justify-center items-center gap-4 bg-amber-50 border border-amber-300 px-6 py-2.5 rounded-2xl mb-6">
+                    <div>
+                        <span class="block text-xs font-bold text-amber-800">الرصيد المعرفي</span>
+                        <span id="cert-score" class="text-base sm:text-lg font-black text-babGreen-dark">1,000,000 نقطة (8/8)</span>
+                    </div>
+                    <div class="h-7 w-px bg-amber-300 hidden sm:block"></div>
+                    <div>
+                        <span class="block text-xs font-bold text-amber-800">التقدير</span>
+                        <span id="cert-grade" class="text-base sm:text-lg font-black text-babTeal-dark">ممتاز مرتفع</span>
+                    </div>
+                </div>
+
+                <!-- اعتمادات الإدارة والمعلم -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-4 border-t border-slate-200 text-xs sm:text-sm font-bold text-slate-700">
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <p class="text-babTeal text-xs mb-1">معلم المادة</p>
+                        <p class="text-slate-900 font-extrabold">أ. محمد حلمي</p>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <p class="text-babGreen-dark text-xs mb-1">وكيل المدرسة</p>
+                        <p class="text-slate-900 font-extrabold">أ. سعيد بن سيف القحطاني</p>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <p class="text-babTeal-dark text-xs mb-1">مدير المدرسة</p>
+                        <p class="text-slate-900 font-extrabold">أ. سهل بن فهد العتيبي</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-xs font-bold text-slate-500">
+                    تاريخ الإصدار: <span id="cert-date" class="text-slate-800"></span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- التذييل الرسمي -->
+    <!-- ===================================================================== -->
+    <footer class="bg-babTeal text-white text-center py-4 px-4 mt-8 no-print">
+        <p class="font-extrabold text-sm sm:text-base">مدارس باب المعرفة الأهلية - القسم المتوسط والثانوي (بالرمال - الرياض)</p>
+        <p class="text-xs text-babTeal-light mt-1">
+            المعلم: أ. محمد حلمي • الوكيل: أ. سعيد بن سيف القحطاني • المدير: أ. سهل بن فهد العتيبي • المدة: 40 دقيقة
+        </p>
+        <p class="text-xs text-amber-200 font-bold mt-1">القيمة الشهرية: اللغة العربية هوية وانتماء</p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- البرمجة التفاعلية والمؤثرات الصوتية التقنية (Web Audio API) -->
+    <!-- ===================================================================== -->
+    <script>
+        // حالة اسم الطالب وتاريخ الشهادة
+        let studentName = "طالب الثاني المتوسط";
+        const todayDateStr = new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+        document.getElementById('cert-date').textContent = todayDateStr;
+
+        // دالة تطبيق اسم الطالب وإغلاق شاشة البداية فوراً
+        function applyStudentName(rawName) {
+            const cleaned = (rawName || "").trim();
+            studentName = cleaned || "طالب الثاني المتوسط";
+            document.getElementById('header-student-name').textContent = studentName;
+            document.getElementById('quiz-student-name').textContent = studentName;
+            document.getElementById('cert-student-name').textContent = studentName;
+        }
+
+        function handleStudentStart(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById('student-name-input');
+            const errEl = document.getElementById('name-error');
+            const val = inputEl.value.trim();
+
+            if (!val) {
+                errEl.classList.remove('hidden');
+                inputEl.focus();
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            applyStudentName(val);
+            playSoundEffect('click');
+
+            // إخفاء شاشة البداية فوراً والانتقال إلى المحتوى الرئيسي
+            const welcomeScreen = document.getElementById('welcome-screen');
+            welcomeScreen.style.display = 'none';
+            switchTab('lesson');
+        }
+
+        function editStudentNamePrompt() {
+            const newName = window.prompt("أدخل اسم الطالب الجديد:", studentName);
+            if (newName !== null && newName.trim() !== "") {
+                applyStudentName(newName.trim());
+                playSoundEffect('click');
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // مؤثرات صوتية تقنية/برمجية بسيطة (Web Audio API - بدون أصوات نسائية)
+        // -------------------------------------------------------------------
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-on-icon').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('sound-off-icon').classList.toggle('hidden', soundEnabled);
+            if (soundEnabled) playSoundEffect('click');
+        }
+
+        function playSoundEffect(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                const now = ctx.currentTime;
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'win') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.setValueAtTime(783.99, now + 0.12);
+                    osc.frequency.setValueAtTime(987.77, now + 0.24);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                }
+            } catch (e) {
+                // تجاهل أخطاء الصوت في حال حظر المتصفح للتشغيل التلقائي
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // مؤقت الحصة (40 دقيقة)
+        // -------------------------------------------------------------------
+        let remainingSeconds = 40 * 60;
+        let timerInterval = null;
+        let timerRunning = false;
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(remainingSeconds / 60);
+            const secs = remainingSeconds % 60;
+            document.getElementById('lesson-timer-display').textContent =
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function toggleLessonTimer() {
+            playSoundEffect('click');
+            const btn = document.getElementById('timer-toggle-btn');
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                btn.textContent = "متابعة";
+            } else {
+                timerRunning = true;
+                btn.textContent = "إيقاف";
+                timerInterval = setInterval(() => {
+                    if (remainingSeconds > 0) {
+                        remainingSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        btn.textContent = "انتهى";
+                        playSoundEffect('win');
+                    }
+                }, 1000);
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // التنقل بين التبويبات الأربعة
+        // -------------------------------------------------------------------
+        function switchTab(tabName) {
+            playSoundEffect('click');
+            ['lesson', 'activity', 'quiz', 'certificate'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                const tabBtn = document.getElementById(`tab-${t}`);
+                tabBtn.className = "nav-tab flex-1 min-w-[160px] py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-white text-slate-700 hover:bg-babTeal-light/50 border border-slate-200 cursor-pointer";
+            });
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.className = "nav-tab flex-1 min-w-[160px] py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-babTeal text-white shadow-xs cursor-pointer";
+        }
+
+        // -------------------------------------------------------------------
+        // تفاعلات المخطط الأفقي ومحاكي openpyxl
+        // -------------------------------------------------------------------
+        function showBridgeInfo(node) {
+            playSoundEffect('click');
+            const box = document.getElementById('bridge-info-box');
+            if (node === 'python') {
+                box.textContent = "بايثون (Python): لغة برمجة تساعدنا على أتمتة المهام المتكررة وتنفيذ العمليات الحسابية المعقدة بسرعة فائقة مع جداول البيانات.";
+            } else if (node === 'openpyxl') {
+                box.textContent = "مكتبة أوبين بيكسل (openpyxl): مكتبة برمجية جاهزة في بايثون تُستخدم لقراءة وكتابة ملفات إكسل وإجراء الحسابات الرياضية وإنشاء الرسوم والمخططات البيانية.";
+            } else {
+                box.textContent = "إكسل (Excel): برنامج جداول البيانات الذي نُنشئ فيه الجداول ونطبق الدوال والفرز والتنسيق والمخططات، ويتكامل مع بايثون لأتمتة العمل.";
+            }
+        }
+
+        function runOpenpyxlStep(step) {
+            playSoundEffect('click');
+            const codeBox = document.getElementById('sim-code-box');
+            const descBox = document.getElementById('sim-desc-box');
+
+            if (step === 1) {
+                codeBox.innerHTML = `
+                    <div class="text-slate-400"># 1. استدعاء مكتبة openpyxl الجاهزة بدلاً من كتابة الكود من الصفر</div>
+                    <div class="text-white">import openpyxl</div>
+                    <div class="text-emerald-300">wb = openpyxl.Workbook()  # إنشاء مصنف إكسل جديد</div>
+                `;
+                descBox.innerHTML = `
+                    <div class="font-extrabold text-amber-300">الخطوة 1: المكتبة البرمجية</div>
+                    <p class="text-slate-100 leading-relaxed">المكتبة البرمجية هي حزمة مقاطع برمجية مكتوبة مسبقاً تؤدي مهاماً جاهزة، فنستدعي <span dir="ltr" class="font-mono text-amber-300">openpyxl</span> دون بناء التعامل مع ملفات إكسل من البداية.</p>
+                `;
+            } else if (step === 2) {
+                codeBox.innerHTML = `
+                    <div class="text-slate-400"># 2. الكتابة والقراءة في خلايا ورقة العمل</div>
+                    <div class="text-white">sheet = wb.active</div>
+                    <div class="text-white">sheet["A1"] = "المادة"</div>
+                    <div class="text-white">sheet["B1"] = "الدرجة"</div>
+                    <div class="text-emerald-300">print(sheet["A1"].value)  # قراءة القيمة</div>
+                `;
+                descBox.innerHTML = `
+                    <div class="font-extrabold text-amber-300">الخطوة 2: القراءة والكتابة</div>
+                    <p class="text-slate-100 leading-relaxed">تتيح مكتبة <span dir="ltr" class="font-mono text-amber-300">openpyxl</span> قراءة البيانات من الخلايا وكتابة بيانات جديدة فيها بشكل مؤتمت وسريع.</p>
+                `;
+            } else {
+                codeBox.innerHTML = `
+                    <div class="text-slate-400"># 3. الحسابات الرياضية والرسوم والمخططات البيانية</div>
+                    <div class="text-white">from openpyxl.chart import BarChart, Reference</div>
+                    <div class="text-emerald-300"># إجراء العمليات الحسابية وإنشاء المخططات البيانية برمجياً</div>
+                `;
+                descBox.innerHTML = `
+                    <div class="font-extrabold text-amber-300">الخطوة 3: الحسابات والمخططات البيانية</div>
+                    <p class="text-slate-100 leading-relaxed">إلى جانب القراءة والكتابة، تُستخدم <span dir="ltr" class="font-mono text-amber-300">openpyxl</span> لإجراء العمليات الحسابية وإنشاء الرسوم والمخططات البيانية.</p>
+                `;
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // النشاط الأول: ربط المفاهيم
+        // -------------------------------------------------------------------
+        function checkMatchActivity() {
+            const m1 = document.getElementById('match-1').value;
+            const m2 = document.getElementById('match-2').value;
+            const m3 = document.getElementById('match-3').value;
+            const fb = document.getElementById('match-feedback');
+            fb.classList.remove('hidden');
+
+            if (!m1 || !m2 || !m3) {
+                playSoundEffect('error');
+                fb.className = "p-3 rounded-xl text-sm font-bold mb-3 bg-amber-50 text-amber-900 border border-amber-300";
+                fb.textContent = "يرجى اختيار إجابة لكل عبارة من العبارات الثلاث أولاً.";
+                return;
+            }
+
+            if (m1 === 'automation' && m2 === 'library' && m3 === 'charts') {
+                playSoundEffect('success');
+                fb.className = "p-3 rounded-xl text-sm font-bold mb-3 bg-babGreen-light text-babGreen-dark border border-babGreen";
+                fb.textContent = "ممتاز جداً! جميع الربطات صحيحة: أتمتة المهام المتكررة، مفهوم المكتبة البرمجية، واستخدامات openpyxl.";
+            } else {
+                playSoundEffect('error');
+                fb.className = "p-3 rounded-xl text-sm font-bold mb-3 bg-rose-50 text-rose-800 border border-rose-300";
+                fb.textContent = "راجع اختياراتك: التكرار يرتبط بأتمتة المهام، والحزمة الجاهزة هي المكتبة البرمجية، وopenpyxl للقراءة والكتابة والحسابات والمخططات.";
+            }
+        }
+
+        function resetMatchActivity() {
+            playSoundEffect('click');
+            document.getElementById('match-1').value = "";
+            document.getElementById('match-2').value = "";
+            document.getElementById('match-3').value = "";
+            document.getElementById('match-feedback').classList.add('hidden');
+        }
+
+        // -------------------------------------------------------------------
+        // النشاط الثاني: مختبر أتمتة جدول البيانات
+        // -------------------------------------------------------------------
+        function automateSheetLab() {
+            playSoundEffect('success');
+            const b2 = parseFloat(document.getElementById('cell-b2').value) || 0;
+            const c2 = parseFloat(document.getElementById('cell-c2').value) || 0;
+            const d2 = parseFloat(document.getElementById('cell-d2').value) || 0;
+
+            const sum = b2 + c2 + d2;
+            const avg = sum / 3;
+
+            document.getElementById('out-b2').textContent = b2;
+            document.getElementById('out-c2').textContent = c2;
+            document.getElementById('out-d2').textContent = d2;
+            document.getElementById('out-sum').textContent = Number.isInteger(sum) ? sum : sum.toFixed(2);
+            document.getElementById('out-avg').textContent = avg.toFixed(2);
+        }
+
+        // -------------------------------------------------------------------
+        // مسابقة المليون المعرفي (8 أسئلة سهلة + شرح فوري + بنك الإجابات)
+        // -------------------------------------------------------------------
+        const quizQuestionsBank = [
+            {
+                q: "ما السبب الرئيس لاستخدام بايثون إلى جانب برنامج إكسل؟",
+                options: ["أتمتة المهام المتكررة وتسريع الحسابات المعقدة", "إزالة برنامج إكسل من الجهاز", "طباعة الورق فقط", "تغيير لغة لوحة المفاتيح"],
+                correct: 0,
+                hint: "تساعدنا بايثون على إنجاز المهام المتكررة والعمليات الحسابية المعقدة بشكل أسرع من العمل في إكسل فقط.",
+                explanation: "نستخدم بايثون مع إكسل لأتمتة المهام المتكررة وإجراء العمليات الحسابية المعقدة بشكل أسرع."
+            },
+            {
+                q: "ما المقصود بالمكتبة البرمجية في لغات البرمجة؟",
+                options: ["حزمة مقاطع برمجية مكتوبة مسبقاً تؤدي مهاماً جاهزة", "خزانة كتب ورقية في المكتبة", "نوع من شاشات الحاسب", "أداة لحذف الملفات"],
+                correct: 0,
+                hint: "توفر على المبرمج كتابة المقطع البرمجي من البداية في كل مرة.",
+                explanation: "المكتبة البرمجية حزمة مقاطع برمجية مكتوبة مسبقاً تؤدي بعض المهام دون إعادة كتابتها من البداية."
+            },
+            {
+                q: "ما اسم المكتبة المذكورة في الدرس للعمل مع ملفات إكسل في بايثون؟",
+                options: ["openpyxl", "paint", "clock", "scanner"],
+                correct: 0,
+                hint: "تُعرف بالعربية باسم مكتبة أوبين بيكسل.",
+                explanation: "مكتبة أوبين بيكسل (openpyxl) هي إحدى المكتبات المستخدمة للعمل مع جداول إكسل في بايثون."
+            },
+            {
+                q: "أي من العمليات التالية يمكن تنفيذها باستخدام مكتبة openpyxl؟",
+                options: ["القراءة والكتابة والحسابات والرسوم والمخططات البيانية", "فك البراغي الحديدية", "تصوير الفيديوهات بالكاميرا", "إرسال رسائل نصية عبر الهاتف"],
+                correct: 0,
+                hint: "ترتبط مباشرة بالبيانات والجداول والرسوم والمخططات.",
+                explanation: "تُستخدم openpyxl لإجراء عمليات القراءة والكتابة والحسابات الرياضية وإنشاء الرسوم والمخططات البيانية."
+            },
+            {
+                q: "هل جميع المكتبات البرمجية في بايثون مثبتة مسبقاً فقط أم يمكن تثبيت مكتبات أخرى؟",
+                options: ["يوجد مثبت مسبقاً ويمكن تنزيل وتثبيت مكتبات إضافية", "لا توجد مكتبات في بايثون أصلاً", "يُمنع تثبيت أي مكتبة جديدة", "تعمل المكتبات بدون لغة بايثون"],
+                correct: 0,
+                hint: "توجد مكتبات مثبتة مسبقاً ومكتبات أخرى يمكنك تنزيلها وتثبيتها مثل openpyxl.",
+                explanation: "توجد مكتبات مثبتة مسبقاً، كما يمكن تنزيل وتثبيت مكتبات أخرى مثل openpyxl."
+            },
+            {
+                q: "ماذا تعلمنا سابقاً في إكسل قبل ربطه ببايثون؟",
+                options: ["إنشاء الجداول وتطبيق الدوال والفرز والتنسيق والمخططات", "تصميم الألعاب ثلاثية الأبعاد فقط", "تركيب المعالج داخل الحاسب", "برمجة الهواتف الذكية فقط"],
+                correct: 0,
+                hint: "راجع الفقرة الأولى من الدرس في الكتاب المدرسي.",
+                explanation: "تعلمنا في إكسل إنشاء جداول البيانات، وتطبيق الدوال والفرز والتنسيق، وإنشاء المخططات."
+            },
+            {
+                q: "ما فائدة وجود مقاطع برمجية مكتوبة مسبقاً داخل المكتبة؟",
+                options: ["لا يحتاج المبرمج لكتابتها من البداية في كل مرة", "تزيد من صعوبة الكود وتعقيده", "تمنع حفظ الملفات", "توقف تشغيل البرنامج"],
+                correct: 0,
+                hint: "تُسهل عمل المبرمج وتختصر الوقت.",
+                explanation: "المكتبة تؤدي بعض المهام الجاهزة فلا يحتاج المبرمج إلى كتابة المقطع البرمجي من البداية كل مرة."
+            },
+            {
+                q: "أي العبارات التالية تعبر عن التكامل الصحيح في هذا الدرس؟",
+                options: ["استخدام بايثون ومكتبة openpyxl مع جداول إكسل", "الاعتماد على الذاكرة فقط دون أي أداة", "حذف جميع الأعمدة والصفوف", "تجنب العمليات الحسابية نهائياً"],
+                correct: 0,
+                hint: "عنوان الدرس: جداول بيانات إكسل في بايثون.",
+                explanation: "نوظف لغة بايثون ومكتبة openpyxl للعمل بكفاءة مع جداول بيانات إكسل."
+            }
+        ];
+
+        const backupQuizQuestion = {
+            q: "ما هو الاسم العربي لمكتبة openpyxl الوارد في الدرس؟",
+            options: ["مكتبة أوبين بيكسل", "مكتبة الحساب السريع", "مكتبة الرسم الحر", "مكتبة النصوص"],
+            correct: 0,
+            hint: "تبدأ بكلمة أوبين.",
+            explanation: "تُسمى مكتبة أوبين بيكسل (openpyxl)."
+        };
+
+        const prizeLevels = [
+            "10,000 نقطة", "25,000 نقطة", "50,000 نقطة", "100,000 نقطة",
+            "250,000 نقطة", "500,000 نقطة", "750,000 نقطة", "1,000,000 نقطة"
+        ];
+
+        let activeQuizList = [...quizQuestionsBank];
+        let currentQuizIndex = 0;
+        let quizCorrectCount = 0;
+        let currentQuizAnswered = false;
+
+        function renderAnswersBank() {
+            const container = document.getElementById('answers-bank-list');
+            container.innerHTML = "";
+            quizQuestionsBank.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "bg-slate-900 border border-babTeal/40 rounded-xl p-3 space-y-1";
+                div.innerHTML = `
+                    <div class="font-extrabold text-amber-300">س${idx + 1}: ${item.q}</div>
+                    <div class="text-emerald-400 font-bold">الإجابة الصحيحة: ${item.options[item.correct]}</div>
+                    <div class="text-slate-300 text-xs">${item.explanation}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleAnswersBank() {
+            playSoundEffect('click');
+            document.getElementById('answers-bank-modal').classList.toggle('hidden');
+        }
+
+        function renderPrizeLadder() {
+            const ladder = document.getElementById('prize-ladder');
+            ladder.innerHTML = "";
+            for (let i = prizeLevels.length - 1; i >= 0; i--) {
+                const li = document.createElement('li');
+                let cls = "px-3 py-1.5 rounded-lg flex justify-between items-center ";
+                if (i === currentQuizIndex) cls += "bg-amber-400 text-slate-900 font-black";
+                else if (i < currentQuizIndex) cls += "bg-babGreen/25 text-emerald-300 border border-babGreen/40";
+                else cls += "bg-white/5 text-slate-400";
+                li.className = cls;
+                li.innerHTML = `<span>السؤال ${i + 1}</span><span>${prizeLevels[i]}</span>`;
+                ladder.appendChild(li);
+            }
+        }
+
+        function loadQuizQuestion() {
+            currentQuizAnswered = false;
+            document.getElementById('quiz-hint-box').classList.add('hidden');
+            document.getElementById('quiz-feedback-area').classList.add('hidden');
+
+            const item = activeQuizList[currentQuizIndex];
+            document.getElementById('question-counter').textContent = `السؤال ${currentQuizIndex + 1} من ${activeQuizList.length} • ${prizeLevels[currentQuizIndex]}`;
+            document.getElementById('quiz-question-text').textContent = item.q;
+
+            const grid = document.getElementById('quiz-options-grid');
+            grid.innerHTML = "";
+            const letters = ["أ", "ب", "ج", "د"];
+
+            item.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = "button";
+                btn.id = `q-opt-${idx}`;
+                btn.className = "millionaire-option text-right p-4 rounded-2xl font-bold text-sm flex items-center gap-3 cursor-pointer";
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 flex items-center justify-center font-black shrink-0">${letters[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => selectQuizAnswer(idx);
+                grid.appendChild(btn);
+            });
+
+            renderPrizeLadder();
+        }
+
+        function selectQuizAnswer(idx) {
+            if (currentQuizAnswered) return;
+            currentQuizAnswered = true;
+
+            const item = activeQuizList[currentQuizIndex];
+            for (let i = 0; i < 4; i++) {
+                const b = document.getElementById(`q-opt-${i}`);
+                if (b) b.disabled = true;
+            }
+
+            const chosenBtn = document.getElementById(`q-opt-${idx}`);
+            const rightBtn = document.getElementById(`q-opt-${item.correct}`);
+            const fbArea = document.getElementById('quiz-feedback-area');
+            const fbMsg = document.getElementById('quiz-feedback-msg');
+            const nextBtn = document.getElementById('quiz-next-btn');
+
+            fbArea.classList.remove('hidden');
+
+            if (idx === item.correct) {
+                playSoundEffect('success');
+                chosenBtn.classList.add('correct');
+                quizCorrectCount++;
+                fbMsg.className = "font-extrabold text-emerald-300 text-sm";
+                fbMsg.innerHTML = `إجابة صحيحة (${item.options[item.correct]}). <span class="block text-xs text-white/90 font-normal mt-1">${item.explanation}</span>`;
+            } else {
+                playSoundEffect('error');
+                chosenBtn.classList.add('wrong');
+                rightBtn.classList.add('correct');
+                fbMsg.className = "font-extrabold text-rose-300 text-sm";
+                fbMsg.innerHTML = `الإجابة الصحيحة هي: <span class="text-emerald-300 underline">${item.options[item.correct]}</span>. <span class="block text-xs text-white/90 font-normal mt-1">${item.explanation}</span>`;
+            }
+
+            nextBtn.textContent = (currentQuizIndex === activeQuizList.length - 1) ? "استخراج شهادة التقدير" : "السؤال التالي";
+        }
+
+        function nextQuizQuestion() {
+            playSoundEffect('click');
+            if (currentQuizIndex < activeQuizList.length - 1) {
+                currentQuizIndex++;
+                loadQuizQuestion();
+            } else {
+                playSoundEffect('win');
+                const pts = quizCorrectCount > 0 ? prizeLevels[quizCorrectCount - 1] : "10,000 نقطة";
+                let grade = "ممتاز مرتفع";
+                if (quizCorrectCount >= 7) grade = "ممتاز مرتفع";
+                else if (quizCorrectCount >= 5) grade = "ممتاز";
+                else if (quizCorrectCount >= 3) grade = "جيد جداً";
+                else grade = "مجتهد";
+
+                document.getElementById('cert-score').textContent = `${pts} (${quizCorrectCount}/8)`;
+                document.getElementById('cert-grade').textContent = grade;
+                switchTab('certificate');
+            }
+        }
+
+        function useLifeline5050() {
+            if (currentQuizAnswered) return;
+            const btn = document.getElementById('lifeline-5050');
+            if (btn.disabled) return;
+            playSoundEffect('click');
+            btn.disabled = true;
+            btn.classList.add('opacity-30');
+
+            const rightIdx = activeQuizList[currentQuizIndex].correct;
+            const wrong = [0, 1, 2, 3].filter(i => i !== rightIdx).sort(() => Math.random() - 0.5);
+            wrong.slice(0, 2).forEach(i => {
+                const el = document.getElementById(`q-opt-${i}`);
+                el.disabled = true;
+                el.classList.add('opacity-25');
+            });
+        }
+
+        function useLifelineHint() {
+            if (currentQuizAnswered) return;
+            const btn = document.getElementById('lifeline-hint');
+            if (btn.disabled) return;
+            playSoundEffect('click');
+            btn.disabled = true;
+            btn.classList.add('opacity-30');
+
+            const box = document.getElementById('quiz-hint-box');
+            box.classList.remove('hidden');
+            box.textContent = "تلميح: " + activeQuizList[currentQuizIndex].hint;
+        }
+
+        function useLifelineSkip() {
+            if (currentQuizAnswered) return;
+            const btn = document.getElementById('lifeline-skip');
+            if (btn.disabled) return;
+            playSoundEffect('click');
+            btn.disabled = true;
+            btn.classList.add('opacity-30');
+
+            activeQuizList[currentQuizIndex] = backupQuizQuestion;
+            loadQuizQuestion();
+        }
+
+        // تهيئة أولية عند تحميل الصفحة
+        window.onload = function () {
+            applyStudentName(studentName);
+            updateTimerDisplay();
+            renderAnswersBank();
+            loadQuizQuestion();
+        };
+    </script>
+</body>
+</html>
